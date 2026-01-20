@@ -1,0 +1,2 @@
+// useCourses.js
+export {};

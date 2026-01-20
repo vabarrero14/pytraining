@@ -1,0 +1,2 @@
+// certificateService.js
+export {};

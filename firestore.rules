@@ -1,0 +1,149 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // FUNCIÓN: Verificar si es administrador
+    function isAdmin() {
+      return request.auth != null && 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    
+    // FUNCIÓN: Verificar si es estudiante
+    function isStudent() {
+      return request.auth != null && 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'student';
+    }
+    
+    // FUNCIÓN: Obtener rol del usuario
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+    
+    // FUNCIÓN: Verificar si tiene acceso al curso (pago confirmado)
+    function hasCourseAccess(courseId) {
+      let enrollmentId = request.auth.uid + '_' + courseId;
+      let paymentId = request.auth.uid + '_' + courseId;
+      
+      let enrollment = get(/databases/$(database)/documents/enrollments/$(enrollmentId));
+      let payment = get(/databases/$(database)/documents/payments/$(paymentId));
+      
+      return enrollment.exists && enrollment.data.status == 'active' &&
+             payment.exists && payment.data.status == 'paid';
+    }
+    
+    // FUNCIÓN: Verificar si es el propietario del documento
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+    
+    // FUNCIÓN: Documento existe
+    function documentExists(path) {
+      return exists(path);
+    }
+    
+    // ========== COLECCIÓN: USERS ==========
+    match /users/{userId} {
+      // Cualquiera puede crear su propio usuario al registrarse
+      allow create: if request.auth != null && request.auth.uid == userId;
+      
+      // Solo el usuario mismo o un admin puede leer
+      allow read: if request.auth != null && (isOwner(userId) || isAdmin());
+      
+      // Solo el usuario mismo o un admin puede actualizar
+      allow update: if request.auth != null && (isOwner(userId) || isAdmin());
+      
+      // Solo admin puede eliminar
+      allow delete: if isAdmin();
+    }
+    
+    // ========== COLECCIÓN: COURSES ==========
+    match /courses/{courseId} {
+      // Todos pueden leer cursos (landing pública)
+      allow read: if true;
+      
+      // Solo admin puede crear/actualizar/eliminar cursos
+      allow create, update, delete: if isAdmin();
+    }
+    
+    // ========== COLECCIÓN: LESSONS ==========
+    match /lessons/{lessonId} {
+      // Solo pueden leer si tienen acceso al curso
+      allow read: if request.auth != null && hasCourseAccess(request.resource.data.courseId);
+      
+      // Solo admin puede crear/actualizar/eliminar
+      allow create, update, delete: if isAdmin();
+    }
+    
+    // ========== COLECCIÓN: ENROLLMENTS ==========
+    match /enrollments/{enrollmentId} {
+      // Estudiantes pueden crear sus propias inscripciones (solicitud)
+      allow create: if isStudent() && 
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.status == 'pending';
+      
+      // Admin puede crear inscripciones con cualquier estado
+      allow create: if isAdmin();
+      
+      // Lectura: estudiante ve sus inscripciones, admin ve todas
+      allow read: if request.auth != null && 
+        (isOwner(resource.data.userId) || isAdmin());
+      
+      // Actualización: admin puede cambiar estado
+      allow update: if isAdmin();
+      
+      // Eliminación: solo admin
+      allow delete: if isAdmin();
+    }
+    
+    // ========== COLECCIÓN: PAYMENTS ==========
+    match /payments/{paymentId} {
+      // Solo admin puede crear pagos
+      allow create: if isAdmin();
+      
+      // Lectura: estudiante ve sus pagos, admin ve todos
+      allow read: if request.auth != null && 
+        (isOwner(resource.data.userId) || isAdmin());
+      
+      // Solo admin puede actualizar/eliminar pagos
+      allow update, delete: if isAdmin();
+    }
+    
+    // ========== COLECCIÓN: EVALUATIONS ==========
+    match /evaluations/{evaluationId} {
+      // Solo pueden leer si tienen acceso al curso
+      allow read: if request.auth != null && hasCourseAccess(resource.data.courseId);
+      
+      // Solo admin puede crear/actualizar/eliminar
+      allow create, update, delete: if isAdmin();
+    }
+    
+    // ========== COLECCIÓN: USER_EVALUATIONS ==========
+    match /userEvaluations/{userEvaluationId} {
+      // Estudiantes pueden crear sus evaluaciones
+      allow create: if isStudent() && 
+        request.resource.data.userId == request.auth.uid;
+      
+      // Lectura: estudiante ve sus evaluaciones, admin ve todas
+      allow read: if request.auth != null && 
+        (isOwner(resource.data.userId) || isAdmin());
+      
+      // Solo admin puede eliminar
+      allow delete: if isAdmin();
+    }
+    
+    // ========== COLECCIÓN: CERTIFICATES ==========
+    match /certificates/{certificateId} {
+      // Estudiantes pueden leer sus certificados
+      allow read: if request.auth != null && 
+        isOwner(resource.data.userId);
+      
+      // Solo admin puede crear certificados
+      allow create: if isAdmin();
+      
+      // Nadie puede actualizar/eliminar certificados (inmutables)
+      allow update, delete: if false;
+    }
+  }
+}

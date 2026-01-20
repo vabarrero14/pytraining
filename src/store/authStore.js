@@ -1,0 +1,2 @@
+// authStore.js
+export {};

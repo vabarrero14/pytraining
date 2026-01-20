@@ -1,0 +1,2 @@
+// firestore.js
+export {};

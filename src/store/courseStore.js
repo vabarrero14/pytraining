@@ -1,0 +1,2 @@
+// courseStore.js
+export {};
