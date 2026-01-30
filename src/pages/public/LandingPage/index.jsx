@@ -1,4 +1,4 @@
-// src/pages/public/LandingPage/index.jsx - VERSIÓN COMPLETA
+// src/pages/public/LandingPage/index.jsx - VERSIÓN COMPLETA CON CATÁLOGO
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../../hooks/useAuth';
@@ -101,6 +101,24 @@ const LandingPage = () => {
 
           {/* Navigation */}
           <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+            {/* ✅ NUEVO: Catálogo para todos */}
+            <Link 
+              to="/courses" 
+              style={{
+                padding: '0.5rem 1rem',
+                background: 'none',
+                color: '#0984E3',
+                borderRadius: '6px',
+                textDecoration: 'none',
+                fontWeight: '500',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.25rem'
+              }}
+            >
+              📚 Catálogo
+            </Link>
+
             {currentUser ? (
               <>
                 {isAdmin() && (
@@ -209,11 +227,34 @@ const LandingPage = () => {
             padding: '1.5rem',
             borderRadius: '12px',
             backdropFilter: 'blur(10px)',
-            display: 'inline-block'
+            display: 'inline-block',
+            marginBottom: '2rem'
           }}>
             <p style={{ margin: 0, fontSize: '1.1rem', fontWeight: '500' }}>
               "Ingresa al link y escribinos 😉📲👇🏻"
             </p>
+          </div>
+
+          {/* ✅ NUEVO: Botón para explorar cursos en Hero */}
+          <div style={{ marginTop: '2rem', display: 'flex', gap: '1rem', justifyContent: 'center' }}>
+            <Link 
+              to="/courses" 
+              style={{
+                padding: '0.75rem 2rem',
+                background: 'white',
+                color: '#667eea',
+                borderRadius: '8px',
+                textDecoration: 'none',
+                fontWeight: 'bold',
+                fontSize: '1rem',
+                boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+                transition: 'transform 0.2s ease'
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
+              onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
+            >
+              📚 Explorar Cursos
+            </Link>
           </div>
         </div>
       </section>
@@ -394,8 +435,11 @@ const LandingPage = () => {
             </div>
           )}
           
-          {!currentUser && (
-            <div style={{ textAlign: 'center', marginTop: '3rem' }}>
+          {/* ✅ MEJORADO: Sección de acciones */}
+          <div style={{ textAlign: 'center', marginTop: '3rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+            
+            {/* Botón principal (mantener el existente) */}
+            {!currentUser && (
               <Link 
                 to="/register" 
                 style={{
@@ -406,13 +450,46 @@ const LandingPage = () => {
                   textDecoration: 'none',
                   fontWeight: 'bold',
                   fontSize: '1.125rem',
-                  display: 'inline-block'
+                  display: 'inline-block',
+                  transition: 'transform 0.2s ease'
                 }}
+                onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
+                onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
               >
                 ¡Comienza tu formación ahora!
               </Link>
-            </div>
-          )}
+            )}
+            
+            {/* ✅ NUEVO: Botón para ver catálogo completo */}
+            <Link 
+              to="/courses" 
+              style={{
+                padding: '0.75rem 2rem',
+                background: 'white',
+                color: '#0984E3',
+                borderRadius: '8px',
+                textDecoration: 'none',
+                fontWeight: '500',
+                fontSize: '1rem',
+                display: 'inline-block',
+                border: '2px solid #0984E3',
+                transition: 'all 0.3s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = '#0984E3';
+                e.currentTarget.style.color = 'white';
+                e.currentTarget.style.transform = 'translateY(-2px)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'white';
+                e.currentTarget.style.color = '#0984E3';
+                e.currentTarget.style.transform = 'translateY(0)';
+              }}
+            >
+              📚 Ver catálogo completo de cursos →
+            </Link>
+            
+          </div>
         </div>
       </section>
 
@@ -453,6 +530,22 @@ const LandingPage = () => {
               en Educación Física. Más de 5 años capacitando a los mejores 
               entrenadores del país.
             </p>
+            {/* ✅ NUEVO: Enlace desde info */}
+            <div style={{ marginTop: '1rem' }}>
+              <Link 
+                to="/courses" 
+                style={{
+                  color: '#4ECDC4',
+                  textDecoration: 'none',
+                  fontWeight: '500',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.25rem'
+                }}
+              >
+                Ver todos nuestros cursos →
+              </Link>
+            </div>
           </div>
           
           <div>

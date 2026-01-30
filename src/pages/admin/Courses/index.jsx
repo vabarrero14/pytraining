@@ -2,7 +2,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../../hooks/useAuth';
-import { courseService, lessonService } from '../../../services/courseService';
+import { courseService } from '../../../services/courseService';
+// O si necesitas ambas:
 import CourseForm from '../../../components/admin/CourseForm';
 import CourseDetail from '../../../components/admin/CourseDetail';
 import Loading from '../../../components/common/Loading';

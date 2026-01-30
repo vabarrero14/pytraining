@@ -6,6 +6,8 @@ import { Routes, Route } from 'react-router-dom';
 import LandingPage from '../pages/public/LandingPage';
 import Login from '../pages/public/Login';
 import Register from '../pages/public/Register';
+// src/routes/PublicRoutes.jsx
+import CourseCatalog from '../pages/courseCatalog';
 
 const PublicRoutes = () => {
   return (
@@ -13,6 +15,8 @@ const PublicRoutes = () => {
       <Route index element={<LandingPage />} />
       <Route path="login" element={<Login />} />
       <Route path="register" element={<Register />} />
+      // Dentro de tu PublicRoutes:
+      <Route path="/courses" element={<CourseCatalog />} />
       
       {/* Páginas de información pública */}
       <Route path="about" element={
